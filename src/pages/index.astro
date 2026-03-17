@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { getAllTags, getPublishedPosts, postTypes } from "../lib/content";
+import { withBase } from "../lib/site";
+
+const posts = await getPublishedPosts();
+const tags = await getAllTags();
+---
+
+<BaseLayout>
+  <section class="intro">
+    <p class="eyebrow">Research notebook</p>
+    <h1>Papers, essays, notes, and ideas in one readable stream.</h1>
+    <p class="lede">
+      This is a personal publishing space for technical reading, first-principles
+      thinking, and field notes. The structure stays out of the way.
+    </p>
+    <div class="filter-links" aria-label="Browse by type">
+      {postTypes.map((type) => (
+        <a class="filter-link" href={withBase(`/archive/#${type}`)}>{type}</a>
+      ))}
+    </div>
+    <div class="filter-links" aria-label="Browse by tag">
+      {tags.map((tag) => (
+        <a class="filter-link" href={withBase(`/tags/${tag}/`)}>#{tag}</a>
+      ))}
+    </div>
+  </section>
+
+  <section class="stream" aria-label="Post stream">
+    {posts.map((post) => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

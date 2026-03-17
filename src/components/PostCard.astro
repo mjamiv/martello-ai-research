@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/content";
+import { withBase } from "../lib/site";
+
+interface Props {
+  post: CollectionEntry<"posts">;
+}
+
+const { post } = Astro.props;
+---
+
+<article class="stream-item">
+  <div class="item-heading">
+    <h2 class="item-title">
+      <a href={withBase(`/posts/${post.data.slug}/`)}>{post.data.title}</a>
+    </h2>
+    <span class="pill">{post.data.type}</span>
+  </div>
+  <div class="meta">
+    <span>{formatDate(post.data.date)}</span>
+    {post.data.tags.map((tag) => (
+      <a href={withBase(`/tags/${tag}/`)} class="filter-link">#{tag}</a>
+    ))}
+  </div>
+  <p>{post.data.summary}</p>
+</article>

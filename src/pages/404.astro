@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/site";
+---
+
+<BaseLayout title="Not Found | M. Martello" description="The page could not be found.">
+  <section class="not-found">
+    <p class="eyebrow">404</p>
+    <h1>Nothing useful lives here.</h1>
+    <p class="lede">
+      The link is broken, the page moved, or the path was wrong. Go back to the
+      stream and keep reading.
+    </p>
+    <a class="home-link" href={withBase("/")}>Return home</a>
+  </section>
+</BaseLayout>

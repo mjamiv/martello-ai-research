@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, getPublishedPosts, postTypes } from "../lib/content";
+import { withBase } from "../lib/site";
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title="Archive | M. Martello" description="Chronological archive of all published writing.">
+  <section class="page-header">
+    <p class="eyebrow">Archive</p>
+    <h1>Everything, sorted by date.</h1>
+    <p class="lede">
+      One dense index for fast retrieval. Types remain visible, but the archive
+      stays chronological.
+    </p>
+  </section>
+
+  {postTypes.map((type) => {
+    const matches = posts.filter((post) => post.data.type === type);
+
+    if (matches.length === 0) {
+      return null;
+    }
+
+    return (
+      <section aria-labelledby={`${type}-heading`}>
+        <h2 id={`${type}-heading`} class="item-title">{type}</h2>
+        <div class="archive-list">
+          {matches.map((post) => (
+            <article class="archive-item">
+              <a href={withBase(`/posts/${post.data.slug}/`)}>{post.data.title}</a>
+              <div class="archive-meta">
+                <span>{formatDate(post.data.date)}</span>
+                <span>{post.data.summary}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</BaseLayout>

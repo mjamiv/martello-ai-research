@@ -1,0 +1,59 @@
+---
+import Logo from "../components/Logo.astro";
+import "../styles/global.css";
+import { siteDescription, siteTitle, siteUrl, withBase } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = siteTitle, description = siteDescription } = Astro.props;
+const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${siteTitle} RSS`} href={withBase("/rss.xml")} />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="site-header">
+        <a href={withBase("/")} class="brand">
+          <span class="brand-mark"><Logo /></span>
+          <span class="brand-copy">
+            <span class="brand-title">{siteTitle}</span>
+            <span class="brand-subtitle">{siteDescription}</span>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href={withBase("/")}>Home</a>
+          <a class="nav-link" href={withBase("/archive/")}>Archive</a>
+          <a class="nav-link" href={withBase("/about/")}>About</a>
+        </nav>
+      </header>
+      <main class="site-main">
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <p class="footer-note">Built for reading, not browsing friction.</p>
+        <div class="site-nav">
+          <a class="footer-link" href="https://github.com/mjamiv/martello-ai-research">GitHub</a>
+          <a class="footer-link" href={withBase("/rss.xml")}>RSS</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,12 +1,14 @@
 # Martello AI Research
 
-Minimal Astro-powered personal research blog for papers, essays, notes, and ideas. The site is built for GitHub Pages and optimized for simple long-form publishing.
+Minimal Astro-powered personal research blog for papers, essays, notes, and ideas. Built for GitHub Pages with dark mode, accessibility features, and a test suite.
 
 ## Stack
 
-- Astro static site
-- MDX content collection
-- GitHub Pages deployment via GitHub Actions
+- Astro 6 static site with MDX content collection
+- TypeScript with strict config
+- Vitest for unit testing (26 tests)
+- GitHub Pages deployment via GitHub Actions (SHA-pinned)
+- Security headers (CSP, X-Frame-Options, Referrer-Policy)
 
 ## Local development
 
@@ -20,11 +22,18 @@ The site runs locally at `http://localhost:4321/martello-ai-research/`.
 ## Verification
 
 ```bash
-npm run check
-npm run build
+npm test          # 26 unit tests via Vitest
+npm run check     # Astro type checking
+npm run build     # Static build to dist/
 ```
 
-Expected output: static files in `dist/`.
+## Features
+
+- **Dark mode** — auto-detects system preference, manual toggle with localStorage persistence
+- **Accessibility** — skip-to-content link, focus-visible outlines, ARIA landmarks, reduced-motion guards
+- **Performance** — Astro prefetch on hover, compressed HTML, optimized font loading (`display=optional`)
+- **Security** — Content Security Policy, SHA-pinned CI actions, `npm audit` in pipeline, Zod schema validation with strict rules
+- **Reading experience** — progress bar on posts, hover states on cards, sticky blurred header
 
 ## Content authoring
 
@@ -44,16 +53,11 @@ slug: "post-title"
 ---
 ```
 
-Allowed `type` values:
-
-- `paper`
-- `essay`
-- `note`
-- `idea`
+Allowed `type` values: `paper`, `essay`, `note`, `idea`.
 
 ## GitHub Pages
 
-The included workflow deploys on pushes to `main`.
+The included workflow deploys on pushes to `main`. CI runs tests and `npm audit` before building.
 
 Repo settings required:
 
@@ -61,6 +65,4 @@ Repo settings required:
 2. Set source to `GitHub Actions`.
 3. Push to `main`.
 
-Production URL:
-
-- `https://mjamiv.github.io/martello-ai-research/`
+Production URL: `https://mjamiv.github.io/martello-ai-research/`

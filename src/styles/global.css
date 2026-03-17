@@ -1,3 +1,4 @@
+/* ===== 1. Dark Mode + Theme Variables ===== */
 :root {
   --bg: #f5f1e8;
   --surface: rgba(255, 252, 246, 0.78);
@@ -5,26 +6,132 @@
   --muted: #6f665c;
   --line: rgba(24, 21, 18, 0.14);
   --accent: #8b5e3c;
+  --accent-muted: rgba(139, 94, 60, 0.4);
+  --logo-bg: #fbf8f1;
+  --logo-stroke: #d8cabb;
+  --logo-path: #8b5e3c;
+  --code-bg: rgba(24, 21, 18, 0.08);
+  --pre-bg: rgba(255, 255, 255, 0.65);
+  --pre-border: rgba(24, 21, 18, 0.12);
   --max-width: 72rem;
   --content-width: 42rem;
   --ui-font: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
   --body-font: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
 }
 
+[data-theme="dark"] {
+  --bg: #1a1814;
+  --surface: rgba(28, 26, 23, 0.92);
+  --text: #f0ebe3;
+  --muted: #a89f92;
+  --line: rgba(240, 235, 227, 0.12);
+  --accent: #c9a882;
+  --accent-muted: rgba(201, 168, 130, 0.5);
+  --logo-bg: #2a2620;
+  --logo-stroke: rgba(240, 235, 227, 0.2);
+  --logo-path: #c9a882;
+  --code-bg: rgba(0, 0, 0, 0.35);
+  --pre-bg: rgba(0, 0, 0, 0.4);
+  --pre-border: rgba(240, 235, 227, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1814;
+    --surface: rgba(28, 26, 23, 0.92);
+    --text: #f0ebe3;
+    --muted: #a89f92;
+    --line: rgba(240, 235, 227, 0.12);
+    --accent: #c9a882;
+    --accent-muted: rgba(201, 168, 130, 0.5);
+    --logo-bg: #2a2620;
+    --logo-stroke: rgba(240, 235, 227, 0.2);
+    --logo-path: #c9a882;
+    --code-bg: rgba(0, 0, 0, 0.35);
+    --pre-bg: rgba(0, 0, 0, 0.4);
+    --pre-border: rgba(240, 235, 227, 0.1);
+  }
+}
+
+.brand-mark .logo-bg {
+  fill: var(--logo-bg);
+  stroke: var(--logo-stroke);
+}
+
+.brand-mark .logo-path {
+  fill: var(--logo-path);
+}
+
+/* ===== Base Reset ===== */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* ===== 8. Focus-visible for Accessibility ===== */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===== 9. Skip Link (visually hidden until focused) ===== */
+.skip-link {
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  position: fixed;
+  text-decoration: none;
+  top: 0.5rem;
+  transform: translateY(-120%);
+  transition: transform 0.2s ease;
+  z-index: 9999;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ===== 5. Reading Progress Bar ===== */
+.reading-progress {
+  background: var(--line);
+  height: 3px;
+  left: 0;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 9998;
+}
+
+.reading-progress-bar {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.1s linear;
+  width: calc(var(--progress, 0) * 1%);
+  will-change: width;
+}
+
 html {
   background:
-    radial-gradient(circle at top left, rgba(139, 94, 60, 0.08), transparent 28rem),
-    linear-gradient(180deg, #fbf8f1 0%, var(--bg) 100%);
+    radial-gradient(circle at top left, var(--accent-muted), transparent 28rem),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
   color: var(--text);
   font-family: var(--body-font);
   line-height: 1.65;
-  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -32,10 +139,12 @@ body {
   min-height: 100vh;
 }
 
+/* ===== 3. Transitions ===== */
 a {
   color: inherit;
-  text-decoration-color: rgba(139, 94, 60, 0.4);
+  text-decoration-color: var(--accent-muted);
   text-underline-offset: 0.18em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 a:hover {
@@ -53,18 +162,52 @@ img {
   padding: 2rem 1.25rem 4rem;
 }
 
-.site-header,
-.site-footer {
+/* ===== 7. Header & Footer Polish ===== */
+.site-header {
   align-items: baseline;
+  backdrop-filter: blur(12px);
+  background: rgba(255, 252, 246, 0.7);
+  border-bottom: 1px solid var(--line);
   display: flex;
   gap: 1rem;
   justify-content: space-between;
-}
-
-.site-header {
-  border-bottom: 1px solid var(--line);
   margin-bottom: 2.5rem;
   padding-bottom: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+[data-theme="dark"] .site-header {
+  background: rgba(28, 26, 23, 0.85);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .site-header {
+    background: rgba(28, 26, 23, 0.85);
+  }
+}
+
+.site-footer {
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  position: relative;
+}
+
+.site-footer::before {
+  background: linear-gradient(to bottom, transparent, var(--line));
+  content: "";
+  height: 1px;
+  left: 0;
+  opacity: 0.5;
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 
 .brand {
@@ -72,16 +215,32 @@ img {
   display: inline-flex;
   gap: 0.9rem;
   text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.brand:hover {
+  opacity: 0.85;
 }
 
 .brand-mark {
   border: 1px solid var(--line);
   border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   display: grid;
   height: 2.75rem;
   overflow: hidden;
   place-items: center;
   width: 2.75rem;
+}
+
+[data-theme="dark"] .brand-mark {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
 }
 
 .brand-copy {
@@ -90,6 +249,7 @@ img {
 }
 
 .brand-title,
+.brand-subtitle,
 .nav-link,
 .eyebrow,
 .meta,
@@ -109,7 +269,6 @@ img {
 
 .brand-subtitle {
   color: var(--muted);
-  font-family: var(--ui-font);
   font-size: 0.88rem;
 }
 
@@ -119,13 +278,17 @@ img {
   gap: 1rem;
 }
 
+/* ===== 4. Touch Targets (min 44px) ===== */
 .nav-link,
 .footer-link,
 .filter-link,
 .home-link {
   color: var(--muted);
   font-size: 0.95rem;
+  min-height: 44px;
+  padding: 0.5rem 0;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .nav-link:hover,
@@ -135,9 +298,67 @@ img {
   color: var(--text);
 }
 
+.nav-link[aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.theme-toggle {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 1.1rem;
+  height: 44px;
+  justify-content: center;
+  padding: 0 0.6rem;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+}
+
+.theme-toggle .theme-icon {
+  display: none;
+}
+
+.theme-toggle .theme-icon.moon {
+  display: block;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon.moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-icon.sun {
+  display: block;
+}
+
+/* ===== 3. Fade-in animation ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .site-main {
   display: grid;
   gap: 2.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-main {
+    animation: fadeIn 0.4s ease-out;
+  }
 }
 
 .intro {
@@ -155,22 +376,29 @@ img {
   text-transform: uppercase;
 }
 
+/* ===== 2. Typography - heading sizes & line-heights ===== */
 h1,
 h2,
 h3 {
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.1;
   margin: 0;
 }
 
 h1 {
   font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 1.15;
   max-width: 14ch;
 }
 
 h2 {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  line-height: 1.3;
 }
 
 p {
@@ -190,6 +418,7 @@ p {
   gap: 1.5rem;
 }
 
+/* ===== 6. Improved Post Card Design ===== */
 .stream-item,
 .archive-item,
 .filter-item {
@@ -198,8 +427,51 @@ p {
 }
 
 .stream-item {
+  border-left: 3px solid transparent;
+  border-radius: 0.5rem;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.65rem;
+  margin: -0.25rem 0;
+  padding: 1.25rem 1rem 1rem;
+  position: relative;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stream-item:hover {
+  background: var(--surface);
+  border-left-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .stream-item:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stream-item:hover {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.stream-item > a {
+  text-decoration: none;
+}
+
+.stream-item .item-title a {
+  display: block;
+  padding: 0.25rem 0;
+}
+
+.stream-item-link {
+  inset: 0;
+  position: absolute;
+  z-index: 1;
+}
+
+.stream-item .meta a,
+.stream-item .pill {
+  position: relative;
+  z-index: 2;
 }
 
 .item-heading {
@@ -224,6 +496,7 @@ p {
   letter-spacing: 0.01em;
 }
 
+/* ===== 3. Pill transition ===== */
 .pill {
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -233,6 +506,12 @@ p {
   font-weight: 600;
   padding: 0.18rem 0.58rem;
   text-transform: uppercase;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pill:hover {
+  background: var(--surface);
+  border-color: var(--accent);
 }
 
 .tag-list,
@@ -272,19 +551,58 @@ p {
 }
 
 .content code {
-  background: rgba(24, 21, 18, 0.06);
+  background: var(--code-bg);
   border-radius: 0.25rem;
   font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
   font-size: 0.94em;
   padding: 0.12rem 0.28rem;
 }
 
+/* ===== 10. Improved Code Block Styling ===== */
 .content pre {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  background: var(--pre-bg);
+  border: 1px solid var(--pre-border);
+  border-radius: 0.5rem;
+  margin: 1.25rem 0;
   overflow-x: auto;
-  padding: 1rem;
+  padding: 1.25rem 1rem;
+  position: relative;
+}
+
+.content .code-block-wrapper {
+  margin: 1.25rem 0;
+  position: relative;
+}
+
+.content .code-block-wrapper pre {
+  margin: 0;
+}
+
+.code-block-wrapper .copy-btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  opacity: 0.8;
+  padding: 0.35rem 0.6rem;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.code-block-wrapper .copy-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+  opacity: 1;
+}
+
+.code-block-wrapper .copy-btn.copied {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .page-header,
@@ -292,12 +610,6 @@ p {
   display: grid;
   gap: 0.9rem;
   max-width: 38rem;
-}
-
-.site-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 3rem;
-  padding-top: 1rem;
 }
 
 .footer-note {
@@ -311,6 +623,7 @@ p {
   max-width: 30rem;
 }
 
+/* ===== 4. Mobile Responsive ===== */
 @media (max-width: 720px) {
   .site-header,
   .site-footer,
@@ -325,5 +638,61 @@ p {
 
   h1 {
     max-width: 10ch;
+  }
+
+  .intro {
+    gap: 0.75rem;
+  }
+
+  .stream {
+    gap: 1.25rem;
+  }
+
+  .stream-item {
+    padding: 1rem 0.75rem;
+  }
+
+  .filter-links {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-links::-webkit-scrollbar {
+    height: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shell {
+    padding: 1rem 0.875rem 2.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .nav-link,
+  .footer-link {
+    font-size: 0.9rem;
+  }
+
+  .content p,
+  .content li,
+  .content blockquote {
+    font-size: 1rem;
   }
 }

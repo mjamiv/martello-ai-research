@@ -10,6 +10,8 @@ export default defineConfig({
   site,
   base,
   output: "static",
+  prefetch: true,
+  compressHTML: true,
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {

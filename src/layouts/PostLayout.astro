@@ -11,7 +11,7 @@ interface Props {
 const { post } = Astro.props;
 ---
 
-<BaseLayout title={`${post.data.title} | M. Martello`} description={post.data.summary}>
+<BaseLayout title={`${post.data.title} | M. Martello`} description={post.data.summary} showProgress>
   <article class="content">
     <header class="post-header">
       <p class="eyebrow">{post.data.type}</p>

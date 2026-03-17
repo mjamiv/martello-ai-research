@@ -2,7 +2,7 @@ import { getCollection } from "astro:content";
 
 export const postTypes = ["paper", "essay", "note", "idea"] as const;
 
-function parsePostDate(date: string | Date) {
+export function parsePostDate(date: string | Date) {
   if (date instanceof Date) {
     return date;
   }

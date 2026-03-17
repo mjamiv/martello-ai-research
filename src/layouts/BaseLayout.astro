@@ -6,10 +6,13 @@ import { siteDescription, siteTitle, siteUrl, withBase } from "../lib/site";
 interface Props {
   title?: string;
   description?: string;
+  showProgress?: boolean;
 }
 
-const { title = siteTitle, description = siteDescription } = Astro.props;
+const { title = siteTitle, description = siteDescription, showProgress = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
+const basePath = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
+const path = (Astro.url.pathname.replace(/\/$/, "").replace(new RegExp(`^${basePath}`), "")) || "/";
 ---
 
 <!doctype html>
@@ -17,6 +20,8 @@ const canonical = new URL(Astro.url.pathname, siteUrl).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1814" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -25,10 +30,23 @@ const canonical = new URL(Astro.url.pathname, siteUrl).toString();
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="DENY" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=optional" rel="stylesheet" />
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${siteTitle} RSS`} href={withBase("/rss.xml")} />
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    {showProgress && (
+      <div class="reading-progress" role="progressbar" aria-hidden="true">
+        <div class="reading-progress-bar" style="--progress: 0"></div>
+      </div>
+    )}
     <div class="shell">
       <header class="site-header">
         <a href={withBase("/")} class="brand">
@@ -39,21 +57,74 @@ const canonical = new URL(Astro.url.pathname, siteUrl).toString();
           </span>
         </a>
         <nav class="site-nav" aria-label="Primary">
-          <a class="nav-link" href={withBase("/")}>Home</a>
-          <a class="nav-link" href={withBase("/archive/")}>Archive</a>
-          <a class="nav-link" href={withBase("/about/")}>About</a>
+          <a class="nav-link" href={withBase("/")} aria-current={path === "/" ? "page" : undefined} data-astro-prefetch>Home</a>
+          <a class="nav-link" href={withBase("/archive/")} aria-current={path === "/archive" ? "page" : undefined} data-astro-prefetch>Archive</a>
+          <a class="nav-link" href={withBase("/about/")} aria-current={path === "/about" ? "page" : undefined} data-astro-prefetch>About</a>
+          <button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <span class="theme-icon sun" aria-hidden="true">☀</span>
+            <span class="theme-icon moon" aria-hidden="true">🌙</span>
+          </button>
         </nav>
       </header>
-      <main class="site-main">
+      <main id="main-content" class="site-main">
         <slot />
       </main>
       <footer class="site-footer">
         <p class="footer-note">Built for reading, not browsing friction.</p>
         <div class="site-nav">
-          <a class="footer-link" href="https://github.com/mjamiv/martello-ai-research">GitHub</a>
+          <a class="footer-link" href="https://github.com/mjamiv/martello-ai-research" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a class="footer-link" href={withBase("/rss.xml")}>RSS</a>
         </div>
       </footer>
     </div>
+    <script is:inline>
+      (function() {
+        const key = "martello-theme";
+        const root = document.documentElement;
+        function apply(t) {
+          root.setAttribute("data-theme", t || "");
+        }
+        const stored = localStorage.getItem(key);
+        if (stored) apply(stored);
+        document.querySelector(".theme-toggle")?.addEventListener("click", function() {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          apply(next);
+          localStorage.setItem(key, next);
+        });
+        var bar = document.querySelector(".reading-progress-bar");
+        if (bar) {
+          function update() {
+            var h = document.documentElement.scrollHeight - window.innerHeight;
+            bar.style.setProperty("--progress", h > 0 ? (window.scrollY / h) * 100 : 0);
+          }
+          window.addEventListener("scroll", update, { passive: true });
+          update();
+        }
+        document.querySelectorAll(".content pre").forEach(function(pre) {
+          if (pre.closest(".code-block-wrapper")) return;
+          var wrap = document.createElement("div");
+          wrap.className = "code-block-wrapper";
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+          var btn = document.createElement("button");
+          btn.className = "copy-btn";
+          btn.textContent = "Copy";
+          btn.type = "button";
+          btn.addEventListener("click", function() {
+            var code = pre.querySelector("code");
+            var text = code ? code.textContent : pre.textContent;
+            navigator.clipboard.writeText(text).then(function() {
+              btn.textContent = "Copied!";
+              btn.classList.add("copied");
+              setTimeout(function() {
+                btn.textContent = "Copy";
+                btn.classList.remove("copied");
+              }, 1500);
+            });
+          });
+          wrap.appendChild(btn);
+        });
+      })();
+    </script>
   </body>
 </html>

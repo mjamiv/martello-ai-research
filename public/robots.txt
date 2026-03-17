@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mjamiv.github.io/martello-ai-research/sitemap-index.xml
